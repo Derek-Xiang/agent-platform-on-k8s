@@ -1,0 +1,24 @@
+# Tooling only for now: the repository has no application code yet.
+# Versions are pinned here and locked, with hashes, in uv.lock.
+
+[project]
+name = "agent-platform-on-k8s"
+version = "0.0.0"
+requires-python = ">=3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false # nothing to build or install yet
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+# E, F: the basics. I: import order. B: likely bugs. UP: outdated syntax.
+select = ["E", "F", "I", "B", "UP"]

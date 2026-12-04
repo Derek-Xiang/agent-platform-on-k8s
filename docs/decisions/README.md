@@ -41,6 +41,7 @@ The format follows Michael Nygard's [original proposal](https://cognitect.com/bl
 | [0007](0007-model-gateway.md) | Model gateway | Module 1 | Two-way if callers use a standard API | Open |
 | [0008](0008-one-flag-for-environments.md) | One flag selects the environment; the AWS profile is production-shaped | Module 0 | One-way | Proposed |
 | [0009](0009-expressing-the-profiles.md) | How the profiles are expressed in Helm, Terraform and Argo CD | Module 0 | Two-way | Open |
+| [0010](0010-secret-scanner.md) | Which secret scanner guards pull requests | Module 0 | Two-way | Open |
 | | Workload identity for each hop | Module 1 | One-way | Not written |
 | | AWS Region | Module 1 | One-way | Not written |
 | | Trace backend and dashboard tool | Module 2 | Two-way, because the data is OpenTelemetry and dashboards are code | Not written |

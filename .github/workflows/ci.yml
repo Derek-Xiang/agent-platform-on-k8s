@@ -1,7 +1,10 @@
-# Module 0 pipeline skeleton.
-# Every job is a PLACEHOLDER: it prints a warning and passes without checking
-# anything. Do not make any of these a required check until its step is real.
+# Module 0 pipeline.
+# Real:        lint, unit-tests, secret-scan.
+# Placeholder: terraform-static, helm-render, aws-plan. They print a warning and
+#              pass without checking anything. Do not make them required checks
+#              until their steps are real.
 # No AI review job yet (ADR 0006 is still open for review).
+# Third-party actions are pinned to a commit; the comment names the release.
 
 name: ci
 
@@ -21,21 +24,56 @@ concurrency:
   cancel-in-progress: true
 
 # Jobs run in parallel, each on a fresh machine, unless "needs" orders them.
+# The runners are arm64, like the laptop and the AWS profile.
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
-      - run: echo "::warning::PLACEHOLDER lint, nothing was checked"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # do not leave the token in .git/config
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - run: make lint # the same target as on the laptop
 
   unit-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
-      - run: echo "::warning::PLACEHOLDER pytest, nothing was tested"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - run: make unit
+
+  secret-scan:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      # SHA-256 of the linux_arm64 archive, from the release's checksums file.
+      GITLEAKS_SHA256: "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history, not only the last commit
+          persist-credentials: false
+      - name: Install gitleaks, checksum verified
+        run: |
+          file="gitleaks_${GITLEAKS_VERSION}_linux_arm64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$file" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$file"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan
+        run: make secrets GITLEAKS="$RUNNER_TEMP/gitleaks"
 
   terraform-static:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
       - name: Format
@@ -45,15 +83,9 @@ jobs:
       - name: IaC scan
         run: echo "::warning::PLACEHOLDER IaC scan"
 
-  secret-scan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: echo "::warning::PLACEHOLDER secret scan, nothing was scanned"
-
   helm-render:
     needs: [lint]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     strategy:
       fail-fast: false # let both profiles finish even if one fails
@@ -64,7 +96,7 @@ jobs:
 
   aws-plan:
     needs: [unit-tests, terraform-static, secret-scan, helm-render]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
       - name: Plan
