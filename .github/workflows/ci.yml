@@ -1,0 +1,75 @@
+# Module 0 pipeline skeleton.
+# Every job is a PLACEHOLDER: it prints a warning and passes without checking
+# anything. Do not make any of these a required check until its step is real.
+# No AI review job yet (ADR 0006 is still open for review).
+
+name: ci
+
+# When the workflow runs.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {} # adds a "Run workflow" button in the Actions tab
+
+# Permissions of the GITHUB_TOKEN for every job. Start with read-only.
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Jobs run in parallel, each on a fresh machine, unless "needs" orders them.
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::warning::PLACEHOLDER lint, nothing was checked"
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::warning::PLACEHOLDER pytest, nothing was tested"
+
+  terraform-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Format
+        run: echo "::warning::PLACEHOLDER terraform fmt -check"
+      - name: Validate
+        run: echo "::warning::PLACEHOLDER terraform validate"
+      - name: IaC scan
+        run: echo "::warning::PLACEHOLDER IaC scan"
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::warning::PLACEHOLDER secret scan, nothing was scanned"
+
+  helm-render:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false # let both profiles finish even if one fails
+      matrix:
+        target: [local, aws] # one job per value
+    steps:
+      - run: echo "::warning::PLACEHOLDER helm template for ${{ matrix.target }}"
+
+  aws-plan:
+    needs: [unit-tests, terraform-static, secret-scan, helm-render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Plan
+        run: echo "::warning::PLACEHOLDER terraform plan, no AWS access yet"
+      - name: Policy check
+        run: echo "::warning::PLACEHOLDER policy check"
+      - name: Cost estimate
+        run: echo "::warning::PLACEHOLDER Infracost estimate"
