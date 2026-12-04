@@ -27,6 +27,8 @@ The whole project has to cost a few tens of dollars and fit short working sessio
 
 - Close to free, and a broken cluster is rebuilt in minutes.
 - Drift: networking, IAM and storage differ from EKS. Mitigated by the profile rules in ADR 0008: the same images and charts, every difference listed, both profiles checked on every pull request. kind has supported NetworkPolicy out of the box since v0.24.
+- CPU architecture need not drift: the laptop is arm64, so the AWS profile can run Graviton (arm64) nodes, with images built for both arm64 and amd64 to keep x86 possible. [kagent](https://github.com/kagent-dev/kagent/blob/main/.github/workflows/ci.yaml) and [k8sgpt](https://github.com/k8sgpt-ai/k8sgpt/blob/main/.github/workflows/build_container.yaml) publish images for both. Third-party images have to be checked for arm64 before they are chosen.
+- **Evidence:** pending: the time and memory `make up` needs for the local cluster.
 
 ### C. Another local distribution, such as k3d or minikube
 
