@@ -1,0 +1,23 @@
+# What the AWS profile would change and cost. Called by ci.yml after the other
+# checks passed. Needs bootstrap and GitHub OIDC before it can be real.
+# PLACEHOLDER: prints warnings and passes without checking anything.
+
+name: aws-plan
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Plan
+        run: echo "::warning::PLACEHOLDER terraform plan, no AWS access yet"
+      - name: Policy check
+        run: echo "::warning::PLACEHOLDER policy check"
+      - name: Cost estimate
+        run: echo "::warning::PLACEHOLDER Infracost estimate"

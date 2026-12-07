@@ -1,0 +1,21 @@
+# Kubernetes configuration: both profiles must render (ADR 0008). Called by ci.yml.
+# PLACEHOLDER: prints warnings and passes without checking anything.
+
+name: kubernetes
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  helm-render:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false # let both profiles finish even if one fails
+      matrix:
+        target: [local, aws] # one job per value
+    steps:
+      - run: echo "::warning::PLACEHOLDER helm template for ${{ matrix.target }}"

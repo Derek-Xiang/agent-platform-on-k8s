@@ -1,0 +1,22 @@
+# Terraform checks that need no cloud access. Called by ci.yml.
+# PLACEHOLDER: prints warnings and passes without checking anything.
+
+name: terraform
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Format
+        run: echo "::warning::PLACEHOLDER terraform fmt -check"
+      - name: Validate
+        run: echo "::warning::PLACEHOLDER terraform validate"
+      - name: IaC scan
+        run: echo "::warning::PLACEHOLDER IaC scan"
